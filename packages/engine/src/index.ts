@@ -6,4 +6,7 @@ export * from "./random";
 export * from "./random-walk";
 export * from "./scenario";
 export * from "./scenario-driver";
+export * from "./bot";
+export * from "./bots";
+export * from "./bot-runner";
 export * from "./order-book";
