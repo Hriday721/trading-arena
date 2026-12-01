@@ -1,0 +1,37 @@
+{
+  "id": "range-before-policy-call",
+  "title": "Range before the policy call",
+  "source": "authored",
+  "seed": "range-before-policy-call-v1",
+  "difficulty": 2,
+  "description": "NIFTA (a fictional index) has held between 22,400 and 22,650 for three sessions. The central bank announces rates at candle 30.",
+  "instrument": { "symbol": "NIFTA", "startPrice": 2252500 },
+  "ticks": 40,
+  "tickSeconds": 6,
+  "phases": [
+    {
+      "startTick": 0,
+      "regime": "range",
+      "drift": 0,
+      "volatility": 0.0004,
+      "center": 2252500,
+      "reversion": 0.15
+    },
+    {
+      "startTick": 30,
+      "regime": "volatile",
+      "drift": 0.0006,
+      "volatility": 0.0012
+    }
+  ],
+  "events": [
+    {
+      "tick": 30,
+      "headline": "Central bank holds rates but signals a cautious stance",
+      "shock": -0.004,
+      "volatilityMultiplier": 3,
+      "volatilityTicks": 6
+    }
+  ],
+  "concepts": ["liquidity sweep", "volatility expansion", "news shock"]
+}

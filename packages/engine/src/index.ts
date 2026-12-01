@@ -4,4 +4,6 @@ export * from "./market-profile";
 export * from "./clock";
 export * from "./random";
 export * from "./random-walk";
+export * from "./scenario";
+export * from "./scenario-driver";
 export * from "./order-book";
