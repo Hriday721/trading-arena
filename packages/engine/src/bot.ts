@@ -5,6 +5,7 @@ import type { Side } from "./types";
 export type BotAction =
   | { kind: "limit"; side: Side; price: number; quantity: number }
   | { kind: "market"; side: Side; quantity: number }
+  | { kind: "stop"; side: Side; stopPrice: number; quantity: number }
   | { kind: "cancel"; orderId: string };
 
 export interface OpenOrder {
@@ -31,6 +32,7 @@ export interface BotContext {
   book: BookView;
   random: SeededRandom;
   openOrders: readonly OpenOrder[];
+  position: number;
 }
 
 export interface Bot {

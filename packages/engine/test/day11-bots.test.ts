@@ -47,6 +47,7 @@ const contextFor = (overrides: Partial<BotContext> = {}): BotContext => ({
   book: new OrderBook(),
   random: new SeededRandom("unit"),
   openOrders: [],
+  position: 0,
   ...overrides,
 });
 

@@ -2,6 +2,7 @@ import type { Bot, BotAction, BotContext, OpenOrder } from "./bot";
 import { OrderBook } from "./order-book";
 import { SeededRandom } from "./random";
 import type { ScenarioDriver } from "./scenario-driver";
+import type { Trade } from "./types";
 
 export interface RunnerOptions {
   tickSize: number;
@@ -28,6 +29,7 @@ export class BotRunner {
   private readonly streams = new Map<string, SeededRandom>();
   private readonly counters = new Map<string, number>();
   private readonly open = new Map<string, OpenOrder[]>();
+  private readonly holdings = new Map<string, number>();
 
   constructor(book: OrderBook, bots: readonly Bot[], options: RunnerOptions) {
     this.book = book;
@@ -41,7 +43,16 @@ export class BotRunner {
         bot.id,
         new SeededRandom(options.seed).fork(`bot:${bot.id}`),
       );
+      this.holdings.set(bot.id, 0);
     }
+  }
+
+  positionOf(botId: string): number {
+    return this.holdings.get(botId) ?? 0;
+  }
+
+  positions(): Record<string, number> {
+    return Object.fromEntries(this.holdings);
   }
 
   step(tick: number, fairValue: number): number {
@@ -57,6 +68,7 @@ export class BotRunner {
         book: this.book,
         random: this.streams.get(bot.id) as SeededRandom,
         openOrders,
+        position: this.positionOf(bot.id),
       };
       for (const action of bot.onTick(context))
         this.apply(bot.id, tick, action);
@@ -87,10 +99,17 @@ export class BotRunner {
       quantity: action.quantity,
       timestamp: tick,
     } as const;
-    const result =
-      action.kind === "limit"
-        ? this.book.place({ ...base, type: "limit", price: action.price })
-        : this.book.place({ ...base, type: "market" });
+
+    let result;
+    if (action.kind === "limit")
+      result = this.book.place({ ...base, type: "limit", price: action.price });
+    else if (action.kind === "stop")
+      result = this.book.place({
+        ...base,
+        type: "stop",
+        stopPrice: action.stopPrice,
+      });
+    else result = this.book.place({ ...base, type: "market" });
 
     if (!result.ok) {
       this.stats.rejected += 1;
@@ -98,9 +117,23 @@ export class BotRunner {
     }
     this.stats.placed += 1;
     this.stats.trades += result.trades.length;
-    if (action.kind === "limit" && this.book.hasOrder(base.id)) {
+    this.recordHoldings(result.trades);
+    if (action.kind !== "market" && this.book.hasOrder(base.id)) {
       this.open.get(botId)?.push({ id: base.id, placedTick: tick });
     }
+  }
+
+  private recordHoldings(trades: readonly Trade[]): void {
+    for (const trade of trades) {
+      this.addHolding(trade.buyOrderId, trade.quantity);
+      this.addHolding(trade.sellOrderId, -trade.quantity);
+    }
+  }
+
+  private addHolding(orderId: string, change: number): void {
+    const botId = orderId.slice(0, orderId.lastIndexOf(":"));
+    const current = this.holdings.get(botId);
+    if (current !== undefined) this.holdings.set(botId, current + change);
   }
 }
 
@@ -113,6 +146,7 @@ export interface TickSnapshot {
   lastPrice: number | undefined;
   spread: number | undefined;
   trades: number;
+  pendingStops: number;
 }
 
 export interface SimulationOptions {
@@ -124,6 +158,7 @@ export interface SimulationResult {
   book: OrderBook;
   snapshots: TickSnapshot[];
   stats: RunnerStats;
+  positions: Record<string, number>;
 }
 
 export function runSimulation(
@@ -150,7 +185,13 @@ export function runSimulation(
       lastPrice: book.lastPrice(),
       spread: book.spread(),
       trades,
+      pendingStops: book.pendingStops(),
     });
   }
-  return { book, snapshots, stats: { ...runner.stats } };
+  return {
+    book,
+    snapshots,
+    stats: { ...runner.stats },
+    positions: runner.positions(),
+  };
 }
