@@ -12,4 +12,6 @@ export * from "./bots";
 export * from "./strategies";
 export * from "./stop-clusters";
 export * from "./bot-runner";
+export * from "./candles";
+export * from "./statistics";
 export * from "./order-book";

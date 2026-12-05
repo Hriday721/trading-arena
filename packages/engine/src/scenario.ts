@@ -19,6 +19,11 @@ export interface ScenarioEvent {
   volatilityTicks?: number;
 }
 
+export interface VolatilityClustering {
+  reaction: number;
+  persistence: number;
+}
+
 export interface Scenario {
   id: string;
   title: string;
@@ -29,6 +34,7 @@ export interface Scenario {
   instrument: { symbol: string; startPrice: number };
   ticks: number;
   tickSeconds: number;
+  volatilityClustering?: VolatilityClustering;
   phases: ScenarioPhase[];
   events: ScenarioEvent[];
   concepts: string[];
@@ -54,11 +60,13 @@ const TOP_FIELDS = [
   "instrument",
   "ticks",
   "tickSeconds",
+  "volatilityClustering",
   "phases",
   "events",
   "concepts",
 ];
 const INSTRUMENT_FIELDS = ["symbol", "startPrice"];
+const CLUSTERING_FIELDS = ["reaction", "persistence"];
 const PHASE_FIELDS = [
   "startTick",
   "regime",
@@ -154,6 +162,41 @@ export function validateScenario(input: unknown): ScenarioParseResult {
   const lastTick = isWhole(input.ticks)
     ? input.ticks
     : Number.POSITIVE_INFINITY;
+
+  if (input.volatilityClustering !== undefined) {
+    const clustering = input.volatilityClustering;
+    if (!isRecord(clustering)) {
+      errors.push(
+        "volatilityClustering must be an object with a reaction and a persistence",
+      );
+    } else {
+      rejectUnknownFields(
+        "volatilityClustering",
+        clustering,
+        CLUSTERING_FIELDS,
+        errors,
+      );
+      if (!isNumber(clustering.reaction) || clustering.reaction < 0) {
+        errors.push(
+          "volatilityClustering.reaction must be a number, zero or more",
+        );
+      }
+      if (!isNumber(clustering.persistence) || clustering.persistence < 0) {
+        errors.push(
+          "volatilityClustering.persistence must be a number, zero or more",
+        );
+      }
+      if (
+        isNumber(clustering.reaction) &&
+        isNumber(clustering.persistence) &&
+        clustering.reaction + clustering.persistence >= 1
+      ) {
+        errors.push(
+          "volatilityClustering: reaction plus persistence must be below 1",
+        );
+      }
+    }
+  }
 
   if (!Array.isArray(input.phases) || input.phases.length === 0) {
     errors.push("phases must be a list with at least one phase");

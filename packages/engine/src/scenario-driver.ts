@@ -34,17 +34,19 @@ export function volatilityForTick(scenario: Scenario, tick: number): number {
 
 export function buildFairValuePath(scenario: Scenario): number[] {
   const random = new SeededRandom(scenario.seed).fork("fair-value");
+  const clustering = scenario.volatilityClustering;
   let price = scenario.instrument.startPrice;
+  let varianceFactor = 1;
   const prices = [price];
 
   for (let tick = 1; tick <= scenario.ticks; tick++) {
     const phase = phaseForTick(scenario.phases, tick);
-    const volatility = volatilityForTick(scenario, tick);
+    let volatility = volatilityForTick(scenario, tick);
+    if (clustering) volatility *= Math.sqrt(varianceFactor);
 
+    const shock = random.normal();
     let logReturn =
-      phase.drift -
-      0.5 * volatility * volatility +
-      volatility * random.normal();
+      phase.drift - 0.5 * volatility * volatility + volatility * shock;
     if (
       phase.regime === "range" &&
       phase.center !== undefined &&
@@ -58,6 +60,15 @@ export function buildFairValuePath(scenario: Scenario): number[] {
 
     price *= Math.exp(logReturn);
     prices.push(price);
+
+    if (clustering) {
+      varianceFactor =
+        1 -
+        clustering.reaction -
+        clustering.persistence +
+        varianceFactor *
+          (clustering.reaction * shock * shock + clustering.persistence);
+    }
   }
   return prices;
 }
