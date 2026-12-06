@@ -14,4 +14,5 @@ export * from "./stop-clusters";
 export * from "./bot-runner";
 export * from "./candles";
 export * from "./statistics";
+export * from "./session-chart";
 export * from "./order-book";

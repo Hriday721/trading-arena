@@ -1,0 +1,51 @@
+{
+  "id": "week-2-demo-session",
+  "title": "A full session with two news shocks",
+  "source": "authored",
+  "seed": "week-2-demo-session-v1",
+  "difficulty": 3,
+  "description": "A quiet range, a hawkish surprise from the central bank at 12:35, a volatile slide, then a fiscal package that lifts the market.",
+  "instrument": { "symbol": "NIFTA", "startPrice": 2252500 },
+  "ticks": 375,
+  "tickSeconds": 60,
+  "volatilityClustering": { "reaction": 0.12, "persistence": 0.85 },
+  "phases": [
+    {
+      "startTick": 0,
+      "regime": "range",
+      "drift": 0,
+      "volatility": 0.0004,
+      "center": 2252500,
+      "reversion": 0.05
+    },
+    {
+      "startTick": 200,
+      "regime": "volatile",
+      "drift": -0.0002,
+      "volatility": 0.0007
+    },
+    {
+      "startTick": 290,
+      "regime": "trend",
+      "drift": 0.0003,
+      "volatility": 0.0005
+    }
+  ],
+  "events": [
+    {
+      "tick": 200,
+      "headline": "Central bank raises rates by more than expected",
+      "shock": -0.012,
+      "volatilityMultiplier": 3,
+      "volatilityTicks": 20
+    },
+    {
+      "tick": 290,
+      "headline": "Government announces fiscal support package",
+      "shock": 0.007,
+      "volatilityMultiplier": 2,
+      "volatilityTicks": 10
+    }
+  ],
+  "concepts": ["news shock", "volatility clustering", "stop clustering"]
+}
