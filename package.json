@@ -2,13 +2,15 @@
   "name": "trading-arena",
   "private": true,
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p packages/engine",
-    "chart": "tsx scripts/session-chart.ts"
+    "typecheck:web": "tsc --noEmit -p apps/web",
+    "dev": "npm run dev -w @arena/web"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

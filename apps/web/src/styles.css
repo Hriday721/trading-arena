@@ -1,0 +1,259 @@
+:root {
+  --bg: #0f1220;
+  --panel: #161a2e;
+  --panel-2: #1c2140;
+  --line: #2a3050;
+  --text: #e4e8f7;
+  --muted: #8a92b2;
+  --brand: #7c5cff;
+  --up: #2ec4a0;
+  --down: #ff6b6b;
+  --amber: #ffb454;
+  --mono:
+    "JetBrains Mono", ui-monospace, "SF Mono", Consolas, "Liberation Mono",
+    monospace;
+  --sans: Inter, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(
+    1200px 600px at 20% -10%,
+    #1b1f3d 0%,
+    var(--bg) 60%
+  );
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: grid;
+  gap: 16px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 0.2px;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+p {
+  margin: 4px 0 0;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+code {
+  font-family: var(--mono);
+  color: var(--text);
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.price-card {
+  background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+}
+
+.price-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.symbol {
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.chip {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.chip-running {
+  color: var(--up);
+  border-color: var(--up);
+}
+
+.chip-finished {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.price {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(34px, 9vw, 60px);
+  font-weight: 600;
+  margin: 8px 0 4px;
+}
+
+.price-up {
+  color: var(--up);
+}
+
+.price-down {
+  color: var(--down);
+}
+
+.arrow {
+  font-size: 0.5em;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+.price-meta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.progress {
+  height: 6px;
+  background: var(--bg);
+  border-radius: 999px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--brand);
+  transition: width 0.1s linear;
+}
+
+.controls {
+  display: grid;
+  gap: 12px;
+}
+
+.button-row,
+.speed-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.button {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--brand);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.button.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  font-weight: 600;
+}
+
+.button.small {
+  padding: 4px 10px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.button.active {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.stat-value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  margin: 4px 0;
+}
+
+.stat-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.news ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.news li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.news-time {
+  font-family: var(--mono);
+  color: var(--amber);
+  font-size: 13px;
+}
+
+.footnote {
+  line-height: 1.5;
+}
