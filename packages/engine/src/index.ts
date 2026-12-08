@@ -15,4 +15,6 @@ export * from "./bot-runner";
 export * from "./candles";
 export * from "./statistics";
 export * from "./session-chart";
+export * from "./live-market";
+export * from "./standard-bots";
 export * from "./order-book";
