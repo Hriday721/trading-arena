@@ -1,5 +1,7 @@
 import type { Bot } from "./bot";
 import { BotRunner } from "./bot-runner";
+import { buildCandles } from "./candles";
+import type { Candle } from "./candles";
 import { OrderBook } from "./order-book";
 import type { Scenario, ScenarioEvent } from "./scenario";
 import { ScenarioDriver } from "./scenario-driver";
@@ -69,6 +71,15 @@ export class LiveMarket {
 
   history(): readonly MarketSnapshot[] {
     return this.snapshots;
+  }
+
+  candles(periodTicks: number): Candle[] {
+    const latest = this.snapshot();
+    if (!latest) return [];
+    return buildCandles(this.book.tape(), {
+      periodTicks,
+      lastTick: latest.tick,
+    });
   }
 
   step(): MarketSnapshot | undefined {
