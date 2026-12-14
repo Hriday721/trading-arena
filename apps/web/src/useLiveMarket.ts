@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { LiveMarket } from "@arena/engine";
-import type { LiveMarketOptions, MarketSnapshot } from "@arena/engine";
+import type { Candle, LiveMarketOptions, MarketSnapshot } from "@arena/engine";
 
 export const SPEEDS = [1, 5, 20, 60] as const;
 
@@ -11,6 +11,8 @@ export interface LiveMarketControls {
   speed: number;
   seed: string | number;
   title: string;
+  lastTick: number;
+  candles: (periodTicks: number) => Candle[];
   play: () => void;
   pause: () => void;
   step: () => void;
@@ -75,6 +77,8 @@ export function useLiveMarket(options: LiveMarketOptions): LiveMarketControls {
     speed,
     seed,
     title: market.title,
+    lastTick: market.lastTick,
+    candles: (periodTicks) => market.candles(periodTicks),
     play,
     pause: () => setRunning(false),
     step,

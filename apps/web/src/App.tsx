@@ -7,6 +7,7 @@ import {
   validateScenario,
 } from "@arena/engine";
 import demoScenario from "@arena/engine/scenarios/week-2-demo-session.json";
+import { ChartPanel } from "./components/ChartPanel";
 import { Controls } from "./components/Controls";
 import { NewsFeed } from "./components/NewsFeed";
 import { PriceHeader } from "./components/PriceHeader";
@@ -57,7 +58,7 @@ export function App() {
         <div>
           <h1>Trading Arena</h1>
           <p className="muted">
-            Day 15: the engine, running live in your browser
+            Day 16: a live candlestick chart built from the engine's trades
           </p>
         </div>
         <div className="seed muted">
@@ -85,6 +86,19 @@ export function App() {
         onReset={market.reset}
         onNewSession={market.newSession}
         onSpeedChange={market.setSpeed}
+      />
+
+      <ChartPanel
+        getCandles={market.candles}
+        tick={snapshot?.tick}
+        seed={market.seed}
+        lastTick={market.lastTick}
+        tickSeconds={scenario.tickSeconds}
+        history={history}
+        lastPrice={snapshot?.lastPrice}
+        news={news}
+        formatPrice={money}
+        timeLabel={(tick) => clock.timeLabel(tick)}
       />
 
       <StatGrid
